@@ -1,0 +1,102 @@
+From C.
+
+1
+Installation 
+ Install headscale, tailscale and samba
+
+
+
+
+
+2 
+Setup files
+
+
+ Samba:
+ 
+  Setup user: sudo smb password -a [User]
+  Enable user: sudo smb password -e [User
+
+
+
+ Samba conf: 
+
+  Go to etc/samba/smb.conf and paste
+
+
+   [global]
+     interfaces = lo tailscale0
+     bind interfaces only = yes
+     hosts allow = 127.0.0.1 100.64.0.0/10
+     socket options = TCP_NODELAY
+     server min protocol = SMB3
+
+   [SharedFiles]
+     path = /
+     guest ok = no
+     valid users = cyn #set user in step 2
+     browseable = yes
+     read only = no
+
+ Headscale conf:
+  
+
+  Server_url: http://[your local sever IP]:8080
+  
+  Listen_addr: 0.0.0.0:8080
+
+
+
+
+
+3
+ Set up headscale nodes 
+
+  Create user:
+   sudo headscale users create <USERNAME>
+
+  Create node:
+    (tailscale up --login-server  
+        https://<YOUR_HEADSCALE_URL>)
+     
+     (tailscale up --login-server     
+       https://<YOUR_HEADSCALE_URL>     
+         --authkey <PREAUTH_KEY>)
+
+
+
+
+
+
+
+3
+Install tailscale on phone and link to headscale
+ 
+ via accounts> 3 dots> use an alternative
+  server                                                  
+ 
+ (sever is in etc/headscale/config.yaml
+                      first few lines)
+
+ This should send you to the same place as 
+  step 3
+
+
+
+4
+Start nas in order as follows>
+ sudo systemctl restart smb
+ sudo systemctl restart tailscaled
+ sudo systemctl restart headscale
+
+
+
+
+
+
+Extra: 
+ For user nas on mobile data/ out of home you 
+  need to port forward your local ip for the 
+   sever and 8080 as the port [tcp)
+ - this is done on the home router
+
